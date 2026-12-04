@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 830" width="1020" height="830">
+  <style>
+    .box   { fill:#ffffff; stroke:#2f3b38; stroke-width:2; rx:10; }
+    .pin   { font-family:"Consolas",monospace; font-size:13px; fill:#1a201e; }
+    .lbl   { font-family:"Microsoft YaHei",sans-serif; font-size:14px; fill:#1a201e; }
+    .title { font-family:"Microsoft YaHei",sans-serif; font-size:16px; font-weight:700; fill:#1a201e; }
+    .sub   { font-family:"Microsoft YaHei",sans-serif; font-size:12px; fill:#5b6662; }
+    .sig   { stroke:#1f6feb; stroke-width:2; fill:none; }
+    .pwr   { stroke:#c0392b; stroke-width:3; fill:none; }
+    .gnd   { stroke:#1a201e; stroke-width:3; fill:none; }
+    .mot   { stroke:#0f7a6c; stroke-width:2.5; fill:none; }
+    .note  { font-family:"Microsoft YaHei",sans-serif; font-size:12px; fill:#5b6662; }
+  </style>
+
+  <rect width="1020" height="830" fill="#f4f7f6"/>
+
+  <text x="40" y="40" class="title">小跑 · 电机接线图（STM32F103C8 + TB6612 + N20 编码电机）</text>
+
+  <!-- STM32 -->
+  <rect x="40" y="80" width="220" height="380" class="box"/>
+  <text x="60" y="108" class="title">STM32F103C8</text>
+  <text x="60" y="128" class="sub">主控</text>
+
+  <text x="245" y="152" class="pin" text-anchor="end">PA8</text>
+  <text x="245" y="192" class="pin" text-anchor="end">PA11</text>
+  <text x="245" y="232" class="pin" text-anchor="end">PB12</text>
+  <text x="245" y="262" class="pin" text-anchor="end">PB13</text>
+  <text x="245" y="292" class="pin" text-anchor="end">PB14</text>
+  <text x="245" y="322" class="pin" text-anchor="end">PB15</text>
+  <text x="245" y="372" class="pin" text-anchor="end">3V3</text>
+  <text x="245" y="412" class="pin" text-anchor="end">GND</text>
+
+  <!-- TB6612 -->
+  <rect x="420" y="80" width="240" height="380" class="box"/>
+  <text x="440" y="108" class="title">TB6612FNG</text>
+  <text x="440" y="128" class="sub">双路电机驱动</text>
+
+  <text x="435" y="152" class="pin">PWMA</text>
+  <text x="435" y="192" class="pin">PWMB</text>
+  <text x="435" y="232" class="pin">AIN1</text>
+  <text x="435" y="262" class="pin">AIN2</text>
+  <text x="435" y="292" class="pin">BIN1</text>
+  <text x="435" y="322" class="pin">BIN2</text>
+  <text x="435" y="372" class="pin">VCC / STBY</text>
+  <text x="435" y="412" class="pin">GND</text>
+  <text x="435" y="447" class="pin">VM</text>
+
+  <text x="645" y="192" class="pin" text-anchor="end">AO1</text>
+  <text x="645" y="222" class="pin" text-anchor="end">AO2</text>
+  <text x="645" y="292" class="pin" text-anchor="end">BO1</text>
+  <text x="645" y="322" class="pin" text-anchor="end">BO2</text>
+
+  <!-- 信号线 -->
+  <line x1="260" y1="148" x2="420" y2="148" class="sig"/>
+  <line x1="260" y1="188" x2="420" y2="188" class="sig"/>
+  <line x1="260" y1="228" x2="420" y2="228" class="sig"/>
+  <line x1="260" y1="258" x2="420" y2="258" class="sig"/>
+  <line x1="260" y1="288" x2="420" y2="288" class="sig"/>
+  <line x1="260" y1="318" x2="420" y2="318" class="sig"/>
+
+  <text x="340" y="140" class="note" text-anchor="middle">PWM 20kHz</text>
+  <text x="340" y="180" class="note" text-anchor="middle">PWM 20kHz</text>
+  <text x="340" y="220" class="note" text-anchor="middle">方向</text>
+  <text x="340" y="250" class="note" text-anchor="middle">方向</text>
+  <text x="340" y="280" class="note" text-anchor="middle">方向</text>
+  <text x="340" y="310" class="note" text-anchor="middle">方向</text>
+
+  <!-- 3.3V / GND -->
+  <line x1="260" y1="368" x2="420" y2="368" class="pwr"/>
+  <line x1="260" y1="408" x2="420" y2="408" class="gnd"/>
+  <text x="340" y="360" class="note" text-anchor="middle" fill="#c0392b">3.3V → VCC + STBY</text>
+  <text x="340" y="400" class="note" text-anchor="middle">GND 共地</text>
+
+  <!-- 电机 -->
+  <rect x="760" y="150" width="200" height="100" class="box"/>
+  <text x="860" y="178" class="title" text-anchor="middle">左电机 N20</text>
+  <text x="860" y="200" class="sub" text-anchor="middle">带编码器</text>
+  <text x="860" y="228" class="pin" text-anchor="middle">M+ / M−</text>
+
+  <rect x="760" y="270" width="200" height="100" class="box"/>
+  <text x="860" y="298" class="title" text-anchor="middle">右电机 N20</text>
+  <text x="860" y="320" class="sub" text-anchor="middle">带编码器</text>
+  <text x="860" y="348" class="pin" text-anchor="middle">M+ / M−</text>
+
+  <line x1="660" y1="188" x2="760" y2="188" class="mot"/>
+  <line x1="660" y1="218" x2="760" y2="218" class="mot"/>
+  <line x1="660" y1="288" x2="760" y2="288" class="mot"/>
+  <line x1="660" y1="318" x2="760" y2="318" class="mot"/>
+
+  <!-- 电源部分 -->
+  <text x="40" y="505" class="title">电源分配（正极）</text>
+  <rect x="40" y="520" width="330" height="115" class="box"/>
+  <text x="60" y="550" class="pin">电池 7.4V (+) ──┬──► MP1584 IN+</text>
+  <text x="60" y="575" class="pin">                │      └──► 5.0V ──┬─► SG90 舵机</text>
+  <text x="60" y="598" class="pin">                │               └─► AMS1117-3.3</text>
+  <text x="60" y="621" class="pin">                └──► TB6612 VM</text>
+
+  <text x="410" y="505" class="title">电源分配（负极 / 地）</text>
+  <rect x="410" y="520" width="570" height="115" class="box"/>
+  <text x="430" y="550" class="pin">电池 (−) ──┬──► MP1584 IN−</text>
+  <text x="430" y="575" class="pin">           ├──► TB6612 GND</text>
+  <text x="430" y="598" class="pin">           ├──► STM32 GND   └──► 所有传感器 GND</text>
+
+  <text x="40" y="672" class="title">注意事项</text>
+  <text x="40" y="698" class="note">1. TB6612 的 VM 只接电池正极，不要接 3.3V 或 5V。</text>
+  <text x="40" y="722" class="note">2. STBY 必须接 3.3V，否则电机完全不转。</text>
+  <text x="40" y="746" class="note">3. 编码器电源只能接 3.3V（不是 5V），PA0/PA1/PA6/PA7 不耐 5V。</text>
+  <text x="40" y="770" class="note">4. 电池负极、TB6612、STM32、传感器的地必须全部连通。</text>
+  <text x="40" y="794" class="note">5. 3.3V 轨用 AMS1117-3.3 从 5V 降压，不要从蓝板 LDO 取电。</text>
+</svg>

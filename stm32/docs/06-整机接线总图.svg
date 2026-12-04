@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1060" width="1500" height="1060">
+  <style>
+    .box   { fill:#ffffff; stroke:#2f3b38; stroke-width:1.6; }
+    .mcu   { fill:#fffbf2; stroke:#b35c00; stroke-width:2.4; }
+    .pin   { font-family:"Consolas",monospace; font-size:13px; fill:#0d1413; }
+    .mod   { font-family:"Microsoft YaHei",sans-serif; font-size:12.5px; font-weight:700; fill:#1a201e; }
+    .det   { font-family:"Consolas",monospace; font-size:11px; fill:#4b5652; }
+    .title { font-family:"Microsoft YaHei",sans-serif; font-size:20px; font-weight:700; fill:#1a201e; }
+    .grp   { font-family:"Microsoft YaHei",sans-serif; font-size:13px; font-weight:700; fill:#b35c00; }
+    .sig   { stroke:#1f6feb; stroke-width:1.8; fill:none; }
+  </style>
+  <rect width="1500" height="1060" fill="#f4f7f6"/>
+
+  <text x="40" y="42" class="title">小跑 · 整机接线总图（STM32F103C8 + ESP32-S3）</text>
+
+  <line x1="1150" y1="32" x2="1190" y2="32" class="sig"/>
+  <text x="1198" y="36" class="det" font-size="12">信号线</text>
+  <text x="1260" y="36" class="det" font-size="12">框内文字 = 电源 / 地 / 其他连接</text>
+
+  <!-- ================= 左侧模块 ================= -->
+
+  <rect x="60" y="146" width="470" height="58" class="box"/>
+  <text x="74" y="167" class="mod">ESP32-S3（大脑）</text>
+  <text x="74" y="184" class="det">5V←5V轨  GND  GPIO18↔PA9  GPIO17↔PA10</text>
+  <text x="74" y="199" class="det">OLED 41/42 · 蜂鸣器 21 · RGB 38 · 触摸 1（均 3V3 供电）</text>
+
+  <rect x="60" y="205" width="470" height="58" class="box"/>
+  <text x="74" y="226" class="mod">左编码器 N20</text>
+  <text x="74" y="246" class="det">VCC→3.3V  GND  A→PA0  B→PA1（TIM2）</text>
+
+  <rect x="60" y="265" width="470" height="58" class="box"/>
+  <text x="74" y="286" class="mod">右编码器 N20</text>
+  <text x="74" y="306" class="det">VCC→3.3V  GND  A→PA6  B→PA7（TIM3）</text>
+
+  <rect x="60" y="325" width="470" height="58" class="box"/>
+  <text x="74" y="346" class="mod">光敏 / 热敏</text>
+  <text x="74" y="366" class="det">VCC→3.3V  GND  AO→PA4 / PA5（ADC1 IN4/IN5）</text>
+
+  <rect x="60" y="385" width="470" height="38" class="box"/>
+  <text x="74" y="402" class="mod">电池分压 100k / 33k</text>
+  <text x="74" y="417" class="det">中点→PB0（ADC1 IN8），对地并 0.1µF</text>
+
+  <rect x="60" y="425" width="470" height="32" class="box"/>
+  <text x="74" y="445" class="det">电位器（备用调参）：VCC 3.3V  GND  中间脚→PB1</text>
+
+  <rect x="60" y="459" width="470" height="50" class="box"/>
+  <text x="74" y="478" class="mod">MPU6050</text>
+  <text x="74" y="496" class="det">VCC→3.3V  GND  SCL→PB6  SDA→PB7（I2C1 400kHz）</text>
+
+  <rect x="60" y="511" width="470" height="144" class="box"/>
+  <text x="74" y="531" class="mod">5 路循迹 TCRT5000（左 → 右）</text>
+  <text x="74" y="549" class="det">VCC→3.3V  GND</text>
+  <text x="74" y="567" class="det">OUT1→PA15    OUT2→PB3    OUT3→PB4</text>
+  <text x="74" y="585" class="det">OUT4→PB10    OUT5→PB11</text>
+  <text x="74" y="603" class="det">白底输出低，软件取反</text>
+  <text x="74" y="621" class="det">安装高度 5–8 mm，用模块电位器调灵敏度</text>
+  <text x="74" y="641" class="det">必须选 Serial Wire 才能释放 PA15/PB3/PB4</text>
+
+  <rect x="60" y="657" width="470" height="36" class="box"/>
+  <text x="74" y="680" class="det">FC-51 前方避障：VCC 3.3V  GND  OUT→PA12（有障碍输出低）</text>
+
+  <rect x="60" y="695" width="470" height="36" class="box"/>
+  <text x="74" y="718" class="det">车尾下视红外：VCC 3.3V  GND  OUT→PA3（看到桌面输出低）</text>
+
+  <!-- ================= STM32 ================= -->
+  <rect x="600" y="120" width="230" height="620" class="mcu"/>
+  <text x="715" y="150" class="mod" text-anchor="middle" font-size="15">STM32F103C8</text>
+  <text x="715" y="170" class="det" text-anchor="middle">蓝色板 · 72 MHz</text>
+  <text x="715" y="188" class="det" text-anchor="middle">5V ← 5V 轨 · GND 共地</text>
+  <text x="715" y="206" class="det" text-anchor="middle">PA13/PA14 = SWDIO/SWCLK</text>
+
+  <!-- 左引脚 -->
+  <text x="590" y="163" class="pin" text-anchor="end">PA9</text>
+  <text x="590" y="193" class="pin" text-anchor="end">PA10</text>
+  <text x="590" y="223" class="pin" text-anchor="end">PA0</text>
+  <text x="590" y="253" class="pin" text-anchor="end">PA1</text>
+  <text x="590" y="283" class="pin" text-anchor="end">PA6</text>
+  <text x="590" y="313" class="pin" text-anchor="end">PA7</text>
+  <text x="590" y="343" class="pin" text-anchor="end">PA4</text>
+  <text x="590" y="373" class="pin" text-anchor="end">PA5</text>
+  <text x="590" y="403" class="pin" text-anchor="end">PB0</text>
+  <text x="590" y="433" class="pin" text-anchor="end">PB1</text>
+  <text x="590" y="463" class="pin" text-anchor="end">PB6</text>
+  <text x="590" y="493" class="pin" text-anchor="end">PB7</text>
+  <text x="590" y="523" class="pin" text-anchor="end">PA15</text>
+  <text x="590" y="553" class="pin" text-anchor="end">PB3</text>
+  <text x="590" y="583" class="pin" text-anchor="end">PB4</text>
+  <text x="590" y="613" class="pin" text-anchor="end">PB10</text>
+  <text x="590" y="643" class="pin" text-anchor="end">PB11</text>
+  <text x="590" y="673" class="pin" text-anchor="end">PA12</text>
+  <text x="590" y="703" class="pin" text-anchor="end">PA3</text>
+  <text x="590" y="733" class="pin" text-anchor="end">PC13</text>
+
+  <!-- 右引脚 -->
+  <text x="840" y="163" class="pin">PA8</text>
+  <text x="840" y="193" class="pin">PB12</text>
+  <text x="840" y="223" class="pin">PB13</text>
+  <text x="840" y="253" class="pin">PA11</text>
+  <text x="840" y="283" class="pin">PB14</text>
+  <text x="840" y="313" class="pin">PB15</text>
+  <text x="840" y="343" class="pin">PB8</text>
+  <text x="840" y="373" class="pin">PB5</text>
+  <text x="840" y="403" class="pin">PB9</text>
+  <text x="840" y="433" class="pin">PA2</text>
+
+  <!-- 左连线 -->
+  <line x1="530" y1="160" x2="600" y2="160" class="sig"/>
+  <line x1="530" y1="190" x2="600" y2="190" class="sig"/>
+  <line x1="530" y1="220" x2="600" y2="220" class="sig"/>
+  <line x1="530" y1="250" x2="600" y2="250" class="sig"/>
+  <line x1="530" y1="280" x2="600" y2="280" class="sig"/>
+  <line x1="530" y1="310" x2="600" y2="310" class="sig"/>
+  <line x1="530" y1="340" x2="600" y2="340" class="sig"/>
+  <line x1="530" y1="370" x2="600" y2="370" class="sig"/>
+  <line x1="530" y1="400" x2="600" y2="400" class="sig"/>
+  <line x1="530" y1="430" x2="600" y2="430" class="sig"/>
+  <line x1="530" y1="460" x2="600" y2="460" class="sig"/>
+  <line x1="530" y1="490" x2="600" y2="490" class="sig"/>
+  <line x1="530" y1="520" x2="600" y2="520" class="sig"/>
+  <line x1="530" y1="550" x2="600" y2="550" class="sig"/>
+  <line x1="530" y1="580" x2="600" y2="580" class="sig"/>
+  <line x1="530" y1="610" x2="600" y2="610" class="sig"/>
+  <line x1="530" y1="640" x2="600" y2="640" class="sig"/>
+  <line x1="530" y1="670" x2="600" y2="670" class="sig"/>
+  <line x1="530" y1="700" x2="600" y2="700" class="sig"/>
+
+  <!-- ================= 右侧模块 ================= -->
+
+  <rect x="900" y="146" width="470" height="184" class="box"/>
+  <text x="914" y="167" class="mod">TB6612 电机驱动</text>
+  <text x="914" y="185" class="det">VM←7.4V 电池（并 100µF+0.1µF）</text>
+  <text x="914" y="202" class="det">VCC/STBY←3.3V   GND 共地</text>
+  <text x="914" y="222" class="det">PWMA←PA8    AIN1←PB12   AIN2←PB13</text>
+  <text x="914" y="240" class="det">PWMB←PA11   BIN1←PB14   BIN2←PB15</text>
+  <text x="914" y="262" class="det">AO1/AO2 → 左电机 N20 两根线</text>
+  <text x="914" y="280" class="det">BO1/BO2 → 右电机 N20 两根线</text>
+  <text x="914" y="302" class="det">急停：IN1=IN2=1（短路刹车）</text>
+  <text x="914" y="320" class="det">转向反了 → 对调该电机两根线</text>
+
+  <rect x="900" y="330" width="470" height="44" class="box"/>
+  <text x="914" y="348" class="mod">SG90 头部舵机</text>
+  <text x="914" y="365" class="det">VCC←5V（并 470µF）  GND  信号→PB8（TIM4_CH3, 50Hz）</text>
+
+  <rect x="900" y="374" width="470" height="56" class="box"/>
+  <text x="914" y="393" class="mod">HC-SR04 超声波</text>
+  <text x="914" y="411" class="det">VCC←5V  GND  Trig→PB5</text>
+  <text x="914" y="426" class="det">Echo→PB9（5V 电平，全板只有这个脚耐 5V）</text>
+
+  <rect x="900" y="430" width="470" height="40" class="box"/>
+  <text x="914" y="456" class="det">车灯 LED：PA2 → 330Ω → LED → GND</text>
+
+  <rect x="900" y="470" width="470" height="84" class="box"/>
+  <text x="914" y="490" class="mod">心跳灯 / SWD 调试口</text>
+  <text x="914" y="508" class="det">PC13 板载灯，每秒翻转（心跳）</text>
+  <text x="914" y="526" class="det">PA13 / PA14 = SWDIO / SWCLK，留给 ST-Link</text>
+  <text x="914" y="544" class="det">PB2 = BOOT1，不要占用</text>
+
+  <!-- 右连线 -->
+  <line x1="830" y1="160" x2="900" y2="160" class="sig"/>
+  <line x1="830" y1="190" x2="900" y2="190" class="sig"/>
+  <line x1="830" y1="220" x2="900" y2="220" class="sig"/>
+  <line x1="830" y1="250" x2="900" y2="250" class="sig"/>
+  <line x1="830" y1="280" x2="900" y2="280" class="sig"/>
+  <line x1="830" y1="310" x2="900" y2="310" class="sig"/>
+  <line x1="830" y1="340" x2="900" y2="340" class="sig"/>
+  <line x1="830" y1="370" x2="900" y2="370" class="sig"/>
+  <line x1="830" y1="400" x2="900" y2="400" class="sig"/>
+  <line x1="830" y1="430" x2="900" y2="430" class="sig"/>
+
+  <!-- ================= 电源 ================= -->
+  <rect x="60" y="770" width="1310" height="210" class="box" fill="#fffaf7"/>
+  <text x="80" y="800" class="grp">电源分配</text>
+
+  <text x="80" y="828" class="det">2×18650 7.4V ──► 2S 保护板(B− / BM / B+) ──► 船型开关 ──┬──► TB6612 VM（并 100µF + 0.1µF）</text>
+  <text x="80" y="852" class="det">                                                        └──► MP1584 → 5.0V ──┬──► SG90（并 470µF）</text>
+  <text x="80" y="876" class="det">                                                                              ├──► HC-SR04 VCC</text>
+  <text x="80" y="900" class="det">                                                                              ├──► ESP32-S3 5V / STM32 5V</text>
+  <text x="80" y="924" class="det">                                                                              └──► AMS1117-3.3 ──► 3.3V 轨</text>
+  <text x="80" y="948" class="det">                                                                                    （全部传感器 + TB6612 VCC/STBY）</text>
+
+  <text x="820" y="828" class="det" fill="#c0392b">3.3V 必须用 AMS1117，不从蓝板 LDO 取</text>
+  <text x="820" y="852" class="det">所有 GND 单点汇聚：电池− / TB6612 / MP1584 /</text>
+  <text x="820" y="876" class="det">AMS1117 / STM32 / ESP32 / 所有传感器</text>
+  <text x="820" y="900" class="det">电池供电时 ST-Link 只接 SWDIO / SWCLK / GND</text>
+  <text x="820" y="924" class="det">只有舵机 / 超声波 / 两块板接 5V，其余 3.3V</text>
+  <text x="820" y="948" class="det">编码器只能 3.3V；PA0/PA1/PA6/PA7 不耐 5V</text>
+
+  <text x="60" y="1012" class="det">依据《小跑执行方案(5)》表 2 / 表 3 / 第 5 节供电整理 · 固件引脚见 app/robot_config.h</text>
+</svg>

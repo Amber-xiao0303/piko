@@ -1,0 +1,723 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小跑 · B 侧（ESP32）详细安排</title>
+<style>
+:root{
+  --bg:#f4f7f6; --surface:#ffffff; --fg:#1a201e; --muted:#5b6662; --line:#d8dfdb;
+  --accent:#1f6feb; --accent-soft:#e8f1ff; --ok:#0f7a6c; --ok-soft:#e6f4f1;
+  --warn:#c0392b; --warn-soft:#fbe5e2; --star:#b35c00; --star-soft:#fbeedd;
+  --ink:#0d1413; --ink-line:#22302d; --ink-fg:#d9e6e1; --ink-dim:#7d938c; --ink-hi:#7cb7ff;
+  --font:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#111514; --surface:#191f1d; --fg:#e5ebe8; --muted:#9aa6a1; --line:#2b3431;
+    --accent:#6ea8ff; --accent-soft:#16243a; --ok:#4cc3b1; --ok-soft:#14302a;
+    --warn:#ff7b6b; --warn-soft:#3a1d1a; --star:#f0a04b; --star-soft:#33261a;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.72;
+  padding:clamp(20px,4vw,48px) clamp(14px,3vw,28px) 72px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:48px}
+h1,h2,h3,h4{margin:0;line-height:1.3;text-wrap:balance;font-weight:700}
+h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.01em}
+h2{font-size:21px}
+h3{font-size:16px}
+p{margin:0}
+ul,ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:5px}
+li{text-wrap:pretty}
+code,.mono{font-family:var(--mono);font-size:.88em}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+.accent{color:var(--accent)}
+.star{color:var(--star)}
+
+header.hero{display:flex;flex-direction:column;gap:14px;border-bottom:1px solid var(--line);padding-bottom:26px}
+.lede{font-size:16px;max-width:60ch;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--mono);font-size:12px;padding:4px 11px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);white-space:nowrap}
+.chip.hot{border-color:transparent;background:var(--accent-soft);color:var(--accent)}
+.chip.star{border-color:transparent;background:var(--star-soft);color:var(--star)}
+
+nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+nav.toc ol{padding-left:1.4em}
+nav.toc a{color:var(--accent);text-decoration:none}
+nav.toc a:hover{text-decoration:underline}
+
+section{display:flex;flex-direction:column;gap:18px}
+.sec-head{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:20px}
+.sec-head p{color:var(--muted);max-width:76ch}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:9px}
+.card.hot{border-left:3px solid var(--accent)}
+.card.warn{border-left:3px solid var(--warn)}
+.card h3{font-size:15px}
+.card p,.card li{font-size:14px;color:var(--muted)}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+
+.tablewrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:9px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600;background:rgba(31,111,235,.05)}
+tr:last-child td{border-bottom:0}
+td.pin{font-family:var(--mono);font-weight:600;color:var(--accent);white-space:nowrap}
+td.bad{color:var(--warn)}
+tr.grp td{background:rgba(31,111,235,.06);font-weight:700;font-size:12.5px;letter-spacing:.04em;color:var(--accent)}
+
+.code{background:var(--ink);color:var(--ink-fg);border:1px solid var(--ink-line);border-radius:11px;padding:14px 16px;overflow-x:auto;
+  font-family:var(--mono);font-size:12.6px;line-height:1.65;white-space:pre;tab-size:2}
+.code .c{color:var(--ink-dim)}
+.code .h{color:var(--ink-hi)}
+.codetitle{font-family:var(--mono);font-size:11px;letter-spacing:.09em;color:var(--muted);text-transform:uppercase;margin-bottom:-10px}
+
+.timeline{display:flex;flex-direction:column;gap:12px}
+.task{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px}
+@media (max-width:560px){.task{grid-template-columns:1fr;gap:8px}}
+.tl{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:14px}
+.tl .d{font-family:var(--mono);font-weight:700;font-size:15px;color:var(--star);background:var(--star-soft);border-radius:8px;padding:3px 9px;letter-spacing:.02em}
+.tl .ln{flex:1;width:2px;background:var(--line);border-radius:2px;min-height:8px}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 17px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.tcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.tcard h3{font-size:16px}
+.tcard .sub{font-size:12.5px;color:var(--muted)}
+.badge{font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.badge.star{background:var(--star-soft);color:var(--star)}
+.badge.n{background:var(--line);color:var(--muted)}
+.tcard ol{margin:0;padding-left:1.35em;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.tcard ol li::marker{color:var(--accent);font-family:var(--mono);font-size:12px}
+.verify{display:flex;gap:9px;align-items:flex-start;background:var(--ok-soft);border:1px dashed var(--ok);border-radius:9px;padding:9px 12px}
+.verify .k{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ok);flex:none;padding-top:2px}
+.verify .v{font-size:13.5px;font-weight:500}
+.verify.star{background:var(--star-soft);border-color:var(--star)}
+.verify.star .k{color:var(--star)}
+
+.face{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:720px){.face{grid-template-columns:1fr 1fr}}
+.facebox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;align-items:center}
+.facebox pre{margin:0;font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.25}
+.facebox b{font-size:13px}
+
+.check{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.check label{display:flex;gap:9px;align-items:flex-start;font-size:14px}
+.check input{margin-top:5px;accent-color:var(--accent)}
+
+.pits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:780px){.pits{grid-template-columns:1fr}}
+.pit{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:9px;padding:11px 13px;display:flex;flex-direction:column;gap:4px}
+.pit b{font-size:13.5px;color:var(--warn)}
+.pit span{font-size:13px;color:var(--muted)}
+
+footer{color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:4px}
+
+@media print{
+  :root{--bg:#fff;--surface:#fff;--fg:#000;--muted:#333;--line:#bbb;--accent:#1f4fb0;--star:#8a4a00;
+        --accent-soft:#eef3fc;--star-soft:#fbeedd;--ok:#0b5c50;--ok-soft:#eaf5f2;--warn:#a5261a;--warn-soft:#fbe5e2}
+  body{padding:0;font-size:11.5pt}
+  .wrap{gap:26px;max-width:none}
+  section{break-inside:avoid}
+  .code{background:#f2f2f2;color:#111;border-color:#ccc}
+  nav.toc{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <span class="eyebrow">B 侧工作包 · 依据执行方案 v3.5 与 10 天重排计划</span>
+    <h1>ESP32-S3 · App · 头部<br>详细安排</h1>
+    <p class="lede">B 侧负责「小跑」的大脑：把手机的操作变成 MOVE 指令，把 STM32 的状态变成表情和声音。
+      本文档只讲 B 侧，A 侧的电机、安全层、地盘不在范围内。</p>
+    <div class="chips">
+      <span class="chip hot">B · ESP32 + App + 头部</span>
+      <span class="chip">ESP32-S3 N8R8</span>
+      <span class="chip">10 天</span>
+      <span class="chip star">★ 保底 D5</span>
+      <span class="chip star">★ 目标 D8</span>
+      <span class="chip star">★ 考核 D10</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <span class="eyebrow">目录</span>
+    <ol>
+      <li><a href="#role">职责与边界</a></li>
+      <li><a href="#hw">硬件清单与接线</a></li>
+      <li><a href="#arch">软件架构</a></li>
+      <li><a href="#proto">与 STM32 的协议对接</a></li>
+      <li><a href="#mood">情绪系统与表情</a></li>
+      <li><a href="#plan">逐日安排（D1–D10）</a></li>
+      <li><a href="#code">代码骨架</a></li>
+      <li><a href="#accept">验收清单</a></li>
+      <li><a href="#risk">风险与预案</a></li>
+    </ol>
+  </nav>
+
+  <!-- ================= 职责 ================= -->
+  <section id="role">
+    <div class="sec-head">
+      <span class="eyebrow">01 · 职责与边界</span>
+      <h2>B 侧负责什么</h2>
+      <p>一句话：ESP32 决定「想做什么」，STM32 负责「把动作做稳、并保证安全」。</p>
+    </div>
+    <div class="grid2">
+      <div class="card hot">
+        <h3>✅ B 侧要做</h3>
+        <ul>
+          <li>接收手机 BLE 指令，翻译成 <code>MOVE / HEAD / MODE</code> 发给 STM32</li>
+          <li>解析 STM32 的 <code>STATUS / EVENT</code>，转发给 App</li>
+          <li>OLED 表情、蜂鸣器节奏、RGB 灯（情绪表达）</li>
+          <li>触摸电极（摸头开心）</li>
+          <li>情绪系统：心情 / 精力 / 电量</li>
+          <li>头部结构 3D 打印与装舵机</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🚫 B 侧不做</h3>
+        <ul>
+          <li>电机闭环、PID 调参</li>
+          <li>循迹、跟随的本地闭环（在 STM32 里）</li>
+          <li>急停、防跌落、低压保护</li>
+          <li>传感器采集（超声波、红外、MPU6050）</li>
+        </ul>
+        <p>这些全部由 A 侧负责，B 侧只接收结果。</p>
+      </div>
+    </div>
+    <div class="card warn">
+      <h3>⚠️ 最重要的一条：断联保护是双层的</h3>
+      <p>B 侧必须实现：<b>遥控模式下 500 ms 收不到 App 指令，或蓝牙断开，就主动发 <code>MOVE 0,0</code> 并切回待机</b>。
+        不能指望 STM32 兜底——那是第二层，B 侧这层不能省。</p>
+    </div>
+  </section>
+
+  <!-- ================= 硬件 ================= -->
+  <section id="hw">
+    <div class="sec-head">
+      <span class="eyebrow">02 · 硬件</span>
+      <h2>硬件清单与接线</h2>
+      <p>B 侧所有外设的电源都从 ESP32-S3 的 3V3 引脚取，电流都很小，不需要单独的稳压。</p>
+    </div>
+
+    <div class="tablewrap">
+      <div class="scroll">
+        <table>
+          <thead><tr><th>器件</th><th>型号 / 规格</th><th>数量</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td>主控</td><td>ESP32-S3 N8R8 模组</td><td>1</td><td>大脑</td></tr>
+            <tr><td>屏幕</td><td>0.96" OLED 128×64，SSD1306 或 SH1106</td><td>1</td><td>表情</td></tr>
+            <tr><td>发声</td><td>有源蜂鸣器模块（低电平响）</td><td>1</td><td>情绪音效</td></tr>
+            <tr><td>灯</td><td>板载 WS2812（GPIO38 或 48）</td><td>1</td><td>心情颜色</td></tr>
+            <tr><td>触摸</td><td>铜箔胶带一小片</td><td>1</td><td>摸头</td></tr>
+            <tr><td>头部</td><td>SG90 舵机（由 STM32 驱动）</td><td>1</td><td>转头</td></tr>
+            <tr><td>结构</td><td>3D 打印头部外壳</td><td>1</td><td>外观</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="codetitle">ESP32-S3 引脚分配</div>
+    <div class="tablewrap">
+      <div class="scroll">
+        <table>
+          <thead><tr><th>GPIO</th><th>接到</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td class="pin">GPIO17</td><td>STM32 PA10 (USART1 RX)</td><td>ESP32 发 → STM32 收</td></tr>
+            <tr><td class="pin">GPIO18</td><td>STM32 PA9 (USART1 TX)</td><td>ESP32 收 ← STM32 发</td></tr>
+            <tr><td class="pin">GPIO41</td><td>OLED SDA</td><td>I2C 400 kHz</td></tr>
+            <tr><td class="pin">GPIO42</td><td>OLED SCL</td><td>I2C 400 kHz</td></tr>
+            <tr><td class="pin">GPIO21</td><td>蜂鸣器 I/O</td><td>低电平响；模块 VCC 必须 3.3V</td></tr>
+            <tr><td class="pin">GPIO38</td><td>板载 RGB（WS2812）</td><td>v1.0 板在 GPIO48，按实物确认</td></tr>
+            <tr><td class="pin">GPIO1</td><td>触摸铜箔</td><td>S3 自带电容触摸</td></tr>
+            <tr class="grp"><td colspan="3">以下引脚绝对不要接外设</td></tr>
+            <tr><td class="pin bad">GPIO0 / 3 / 45 / 46</td><td colspan="2">启动配置引脚，上电会被采样</td></tr>
+            <tr><td class="pin bad">GPIO19 / 20 / 43 / 44</td><td colspan="2">两个 USB-C 口在用</td></tr>
+            <tr><td class="pin bad">GPIO35 / 36 / 37</td><td colspan="2">N8R8 的八线 PSRAM 占用</td></tr>
+            <tr><td class="pin">GPIO4 / 5 / 6 / 7 / 15 / 16</td><td colspan="2">预留给 I2S 麦克风与功放（第 2 阶段）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card warn">
+      <h3>蜂鸣器供电必须 3.3V</h3>
+      <p>套件里的是 PNP 三极管驱动的有源蜂鸣器模块。接 5V 时，ESP32 输出的 3.3V 高电平<b>关不断三极管</b>，
+        蜂鸣器会一直响，还会有电流倒灌进 GPIO。只能接 3.3V 轨。</p>
+    </div>
+
+    <div class="card hot">
+      <h3>STM32 ↔ ESP32 三根线</h3>
+      <div class="code">STM32 PA9  (TX) ──► ESP32 GPIO18 (RX)
+STM32 PA10 (RX) ◄── ESP32 GPIO17 (TX)
+STM32 GND       ──── ESP32 GND        <span class="c">// 必须共地</span></div>
+    </div>
+  </section>
+
+  <!-- ================= 架构 ================= -->
+  <section id="arch">
+    <div class="sec-head">
+      <span class="eyebrow">03 · 软件</span>
+      <h2>软件架构</h2>
+      <p>ESP32-S3 是双核，正好把「通信」和「显示」分开，互不阻塞。</p>
+    </div>
+
+    <div class="codetitle">任务划分</div>
+    <div class="tablewrap">
+      <div class="scroll">
+        <table>
+          <thead><tr><th>任务</th><th>核心</th><th>周期</th><th>职责</th></tr></thead>
+          <tbody>
+            <tr><td>UI</td><td>Core 1</td><td>30 fps</td><td>OLED 表情插值、眨眼、切页</td></tr>
+            <tr><td>行为</td><td>Core 1</td><td>20 Hz</td><td>状态机、情绪数值、发 MOVE / HEAD / MODE</td></tr>
+            <tr><td>通信</td><td>Core 0</td><td>事件驱动</td><td>BLE 与 UART 双向转发、断联计时</td></tr>
+            <tr><td>心跳</td><td>Core 1</td><td>100 ms</td><td>向 STM32 发 HEARTBEAT</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="codetitle">数据流</div>
+    <div class="code"><span class="c">// 下行: 手机 → STM32</span>
+App ──BLE──► <span class="h">link_ble</span> ──► <span class="h">behavior</span> ──► <span class="h">link_uart</span> ──► STM32
+              (原始帧)      (校验/存状态)     (打包发送)
+
+<span class="c">// 上行: STM32 → 手机</span>
+STM32 ──► <span class="h">link_uart</span> ──► <span class="h">behavior</span> ──► <span class="h">link_ble</span> ──► App
+          (解析帧)      (触发情绪)      (通知)</div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>为什么行为要用 20 Hz</h3>
+        <p>遥控摇杆 50 ms 一帧（20 Hz），行为循环跟它同频，收到最新 MOVE 就立刻转发，不积压。
+          再快没意义，再慢会有延迟感。</p>
+      </div>
+      <div class="card">
+        <h3>为什么 UI 要 30 fps</h3>
+        <p>OLED 刷新 30 fps 已经足够顺滑，再高 I2C 带宽吃紧（400 kHz 下单帧 1024 字节约 20 ms）。
+          眨眼用插值过渡，避免生硬。</p>
+      </div>
+    </div>
+
+    <div class="card warn">
+      <h3>断联保护（两层中的第一层）</h3>
+      <div class="code"><span class="c">// 行为任务里每 50 ms 检查一次</span>
+if (mode == MODE_REMOTE) {
+  if (millis() - last_app_cmd &gt; 500 || !ble_connected) {
+    proto_send(MOVE, {0, 0});
+    proto_send(MODE, {MODE_IDLE});
+    mode = MODE_IDLE;
+  }
+}</div>
+    </div>
+  </section>
+
+  <!-- ================= 协议 ================= -->
+  <section id="proto">
+    <div class="sec-head">
+      <span class="eyebrow">04 · 协议</span>
+      <h2>与 STM32 的协议对接</h2>
+      <p>两边共用同一个 <code>protocol.h</code>。B 侧只做「转发 + 少量解释」，字段含义以 A 侧为准。</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>帧格式</h3>
+        <p><code>AA 55 | CMD | LEN | DATA | CRC8</code></p>
+        <p>CRC8 多项式 <b>0x07</b>，初值 0；<code>LEN &gt; 32</code> 直接丢弃。</p>
+      </div>
+      <div class="card">
+        <h3>B 侧要发的</h3>
+        <p><b>MOVE</b> 0x01（4 B）· <b>HEAD</b> 0x02（2 B）· <b>MODE</b> 0x04（1 B）· <b>HEARTBEAT</b> 0x10（0 B）</p>
+      </div>
+      <div class="card">
+        <h3>B 侧要收的</h3>
+        <p><b>STATUS</b> 0x81（18 B，50 ms 一帧）· <b>EVENT</b> 0x82（2 B，立即）</p>
+      </div>
+      <div class="card">
+        <h3>模式编号</h3>
+        <p>0 待机 · 1 遥控 · 2 跟随 · 3 循迹 · 4 巡逻</p>
+      </div>
+    </div>
+
+    <div class="codetitle">STATUS 字段（B 侧解析用）</div>
+    <div class="tablewrap">
+      <div class="scroll">
+        <table>
+          <thead><tr><th>偏移</th><th>长度</th><th>字段</th><th>B 侧用途</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>1</td><td>mode</td><td>显示当前模式</td></tr>
+            <tr><td>1</td><td>1</td><td>flags</td><td>触发表情（惊吓/被拿起）</td></tr>
+            <tr><td>2</td><td>2</td><td>dist_mm</td><td>显示距离</td></tr>
+            <tr><td>4</td><td>1</td><td>ir_bits</td><td>丢线判断</td></tr>
+            <tr><td>5</td><td>2</td><td>light_adc</td><td>环境变暗 → 睡觉</td></tr>
+            <tr><td>7</td><td>2</td><td>temp_adc</td><td>变热 → 难受表情</td></tr>
+            <tr><td>9</td><td>2</td><td>batt_mv</td><td>电量显示、饿了表情</td></tr>
+            <tr><td>11</td><td>2</td><td>v_left</td><td>App 速度曲线</td></tr>
+            <tr><td>13</td><td>2</td><td>v_right</td><td>同上</td></tr>
+            <tr><td>15</td><td>1</td><td>seq</td><td>丢帧检测</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card hot">
+      <h3>flags 位含义（决定表情）</h3>
+      <div class="code">bit0 跌落   → 惊吓 + 蜂鸣急响
+bit1 障碍   → 惊吓
+bit2 急停   → 惊吓
+bit3 低压   → 饿了 / 限速
+bit4 丢线   → 疑惑
+bit5 头朝前 → 超声波可用
+bit6 被拿起 → 惊讶 → 开心</div>
+    </div>
+  </section>
+
+  <!-- ================= 情绪 ================= -->
+  <section id="mood">
+    <div class="sec-head">
+      <span class="eyebrow">05 · 情绪</span>
+      <h2>情绪系统与表情</h2>
+      <p>三个数值决定表情，优先级从高到低：<b>惊吓 &gt; 睡觉/热 &gt; 饿 &gt; 犯困 &gt; 心情</b>。</p>
+    </div>
+
+    <div class="grid3">
+      <div class="card"><h3>心情 0–100</h3><p>摸头 +15，被拿起 +5，到桌边 −10。默认 60。</p></div>
+      <div class="card"><h3>精力 0–100</h3><p>活动时 −1/10s，睡觉时 +1/s。低于 20 犯困。</p></div>
+      <div class="card"><h3>电量</h3><p>直接来自 STATUS 的 batt_mv。低于 7.0V 判定饿了。</p></div>
+    </div>
+
+    <div class="card">
+      <h3>迟滞与持续时间</h3>
+      <p>光照和温度都以<b>开机时的读数为基准</b>。判断时加迟滞（例如比基准暗一半才切睡觉），
+        并且<b>持续 1 秒</b>才真正切换表情，避免抖动。</p>
+    </div>
+
+    <div class="codetitle">六种表情（U8g2 绘制，眼睛 + 嘴）</div>
+    <div class="face">
+      <div class="facebox"><b>平静</b><pre>( o  o )
+  ‿</pre><span class="muted" style="font-size:12px">默认，每 3–6 秒眨眼</span></div>
+      <div class="facebox"><b>开心</b><pre>( ^  ^ )
+  Ｕ</pre><span class="muted" style="font-size:12px">摸头、到终点</span></div>
+      <div class="facebox"><b>惊吓</b><pre>( O  O )
+  o</pre><span class="muted" style="font-size:12px">到桌边、突然障碍</span></div>
+      <div class="facebox"><b>睡觉</b><pre>( -  - )
+  z z</pre><span class="muted" style="font-size:12px">变暗、精力低</span></div>
+      <div class="facebox"><b>热 / 难受</b><pre>( ˘  ˘ )
+  ︵</pre><span class="muted" style="font-size:12px">温度比基准高 3℃</span></div>
+      <div class="facebox"><b>疑惑</b><pre>( o  O )
+  ～</pre><span class="muted" style="font-size:12px">丢线、找不到手</span></div>
+    </div>
+
+    <div class="card">
+      <h3>绘制建议</h3>
+      <ul>
+        <li>眼睛用两个圆角矩形或椭圆，眨眼时高度缩到 1px</li>
+        <li>嘴用 <code>drawLine</code> / <code>drawCircle</code> 组合，不要用字体，缩放会糊</li>
+        <li>表情切换用 8 帧插值，约 250 ms 过渡</li>
+        <li>先确认屏幕是 SSD1306 还是 SH1106，选错 U8g2 构造函数会花屏</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ================= 逐日 ================= -->
+  <section id="plan">
+    <div class="sec-head">
+      <span class="eyebrow">06 · 逐日</span>
+      <h2>10 天安排（B 侧视角）</h2>
+      <p>每天分上午/下午，先过验收再往下走。D5 是保底，D8 是目标，D10 是考核。</p>
+    </div>
+
+    <div class="timeline">
+
+      <div class="task">
+        <div class="tl"><span class="d">D1</span><span class="ln"></span></div>
+        <div class="tcard">
+          <div class="top"><div><h3>搭环境 · 打通通道</h3><div class="sub">让 ESP32 能编译、能打印、能和 STM32 说话</div></div><span class="badge n">开工</span></div>
+          <ol>
+            <li>装 Arduino IDE 2.x + ESP32 开发板包（选 ESP32S3 Dev Module，PSRAM 开 OPI）</li>
+            <li>烧一个 Hello 程序，串口能看到打印（确认 USB CDC 正常）</li>
+            <li>点亮板载 RGB，确认 GPIO38 / 48 哪个对</li>
+            <li>把 <code>protocol.h</code> / <code>protocol.cpp</code> 加进工程，编译通过</li>
+            <li>写 UART 收发：<code>Serial1.begin(115200, SERIAL_8N1, 18, 17)</code></li>
+          </ol>
+          <div class="verify"><span class="k">验收</span><span class="v">串口能打印 · RGB 能变色 · protocol.h 编译通过 · Serial1 能收到 STM32 发来的字节</span></div>
+        </div>
+      </div>
+
+      <div class="task">
+        <div class="tl"><span class="d">D2</span><span class="ln"></span></div>
+        <div class="tcard">
+          <div class="top"><div><h3>OLED · 蜂鸣器 · 触摸</h3><div class="sub">把三个输出设备都点亮</div></div><span class="badge n">输出</span></div>
+          <ol>
+            <li>接 OLED（41/42），先跑 U8g2 自带的图形测试，确认地址 0x3C</li>
+            <li>画第一张「平静」表情，写眨眼动画（每 3–6 秒）</li>
+            <li>蜂鸣器接 GPIO21、VCC 3.3V，响一声验证极性</li>
+            <li>触摸电极接 GPIO1，<code>touchRead()</code> 读基准值，记下来</li>
+          </ol>
+          <div class="verify"><span class="k">验收</span><span class="v">OLED 能眨眼 · 蜂鸣器能「嘀」 · 手指摸铜箔时读数明显变化</span></div>
+        </div>
+      </div>
+
+      <div class="task">
+        <div class="tl"><span class="d">D3</span><span class="ln"></span></div>
+        <div class="tcard">
+          <div class="top"><div><h3>BLE 服务 · 双向转发</h3><div class="sub">手机能连上，能收到 STM32 的 STATUS</div></div><span class="badge n">通信</span></div>
+          <ol>
+            <li>建 Nordic UART Service（6E400001/2/3 三个 UUID）</li>
+            <li>连接后请求 MTU 185（默认 20 字节装不下 23 字节的帧）</li>
+            <li>实现 BLE → UART、UART → BLE 的双向透传</li>
+            <li>用 nRF Connect 连上，手动发一帧 MOVE，看 STM32 动不动</li>
+          </ol>
+          <div class="verify"><span class="k">验收</span><span class="v">手机发 MOVE → 车轮转 · STM32 的 STATUS 出现在 nRF Connect 的通知里</span></div>
+        </div>
+      </div>
+
+      <div class="task">
+        <div class="tl"><span class="d">D4</span><span class="ln"></span></div>
+        <div class="tcard">
+          <div class="top"><div><h3>App 框架 · 遥控</h3><div class="sub">摇杆能开车，数据能显示</div></div><span class="badge n">App</span></div>
+          <ol>
+            <li>App 三个区域：摇杆、模式按钮、数据区</li>
+            <li>摇杆 50 ms 发一次 MOVE，松手发 0,0</li>
+            <li>收到 STATUS 显示电量、距离、模式</li>
+            <li>蓝牙断开时 App 要有明显提示</li>
+          </ol>
+          <div class="verify"><span class="k">验收</span><span class="v">App 能开车、能停、能显示电量距离</span></div>
+        </div>
+      </div>
+
+      <div class="task">
+        <div class="tl"><span class="d">D5</span><span class="ln"></span></div>
+        <div class="tcard">
+          <div class="top"><div><h3>补表情 · 保底演示</h3><div class="sub">起码三种表情，能拿出去</div></div><span class="badge star">★ 保底</span></div>
+          <ol>
+            <li>补「开心」「惊吓」两种表情，共三种</li>
+            <li>摸头 → 开心 + 两声短「嘀」</li>
+            <li>收到 flags 里的跌落/障碍 → 惊吓 + 急促「嘀」</li>
+            <li>断联保护联调：关掉手机蓝牙，车必须停</li>
+          </ol>
+          <div class="verify star"><span class="k">★ 保底</span><span class="v">三种表情 · 摸头有反应 · App 能控 · 关蓝牙会停</span></div>
+        </div>
+      </div>
+
+      <div class="task">
+        <div class="tl"><span class="d">D6</span><span class="ln"></span></div>
+        <div class="tcard">
+          <div class="top"><div><h3>情绪系统</h3><div class="sub">三个数值真正跑起来</div></div><span class="badge n">情绪</span></div>
+          <ol>
+            <li>心情：摸头 +15、被拿起 +5、到桌边 −10</li>
+            <li>精力：活动 −1/10s，睡觉 +1/s</li>
+            <li>光照/温度以开机为基准，加迟滞，持续 1 秒才切</li>
+            <li>补「睡觉」「热」两种表情，共五种</li>
+          </ol>
+          <div class="verify"><span class="k">验收</span><span class="v">遮住光敏 1 秒后进睡觉 · 手捂热敏后表情变化 · 心情数值随互动变化</span></div>
+        </div>
+      </div>
+
+      <div class="task">
+        <div class="tl"><span class="d">D7</span><span class="ln"></span></div>
+        <div class="tcard">
+          <div class="top"><div><h3>头部联动 · 结构装配</h3><div class="sub">头会跟着看，摸得到</div></div><span class="badge n">头部</span></div>
+          <ol>
+            <li>转弯时先发 HEAD 让头转过去，最多 ±30°</li>
+            <li>头部外壳打印、装 SG90、走线穿过脖子</li>
+            <li>触摸铜箔贴到头顶内壁，引线穿过转动轴</li>
+            <li>线留余量，避免转头时被扯断</li>
+          </ol>
+          <div class="verify"><span class="k">验收</span><span class="v">遥控转弯时头跟着转 · 摸头有反应且线不被扯到</span></div>
+        </div>
+      </div>
+
+      <div class="task">
+        <div class="tl"><span class="d">D8</span><span class="ln"></span></div>
+        <div class="tcard">
+          <div class="top"><div><h3>App 完整 · 目标演示</h3><div class="sub">五种模式、空闲行为</div></div><span class="badge star">★ 目标</span></div>
+          <ol>
+            <li>App 支持切换五种模式，显示当前模式</li>
+            <li>30 秒没人理 → 自动进巡逻</li>
+            <li>睡觉模式：头低 60°、停车、关灯（发 HEAD + MODE）</li>
+            <li>补「疑惑」表情，堵车/丢线时用</li>
+          </ol>
+          <div class="verify star"><span class="k">★ 目标</span><span class="v">五种模式都能切 · 空闲会自己转巡逻 · 六种表情都有</span></div>
+        </div>
+      </div>
+
+      <div class="task">
+        <div class="tl"><span class="d">D9</span><span class="ln"></span></div>
+        <div class="tcard">
+          <div class="top"><div><h3>联调 · 彩排</h3><div class="sub">把两边的毛病一起修掉</div></div><span class="badge n">联调</span></div>
+          <ol>
+            <li>和 A 侧对一遍协议，确认字段没有漂移</li>
+            <li>理线，固定头部的线束</li>
+            <li>连续跑 15 分钟，记录卡顿、断连、表情错乱</li>
+            <li>彩排第一遍，记录需要改的细节</li>
+          </ol>
+          <div class="verify"><span class="k">验收</span><span class="v">连续 15 分钟不出问题 · 彩排跑通一次完整流程</span></div>
+        </div>
+      </div>
+
+      <div class="task">
+        <div class="tl"><span class="d">D10</span></div>
+        <div class="tcard">
+          <div class="top"><div><h3>考核</h3><div class="sub">彩排、录视频、讲清楚</div></div><span class="badge star">★ 考核</span></div>
+          <ol>
+            <li>彩排第二、三遍</li>
+            <li>录 B 侧演示：表情切换、摸头、情绪变化</li>
+            <li>整理 2–3 条踩坑记录</li>
+            <li>准备「ESP32 怎么和 STM32 分工」这一段的讲解</li>
+          </ol>
+          <div class="verify star"><span class="k">★ 考核</span><span class="v">现场演示通过 · 讲解清楚 B 侧职责与协议</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= 代码骨架 ================= -->
+  <section id="code">
+    <div class="sec-head">
+      <span class="eyebrow">07 · 代码</span>
+      <h2>代码骨架</h2>
+      <p>按功能拆文件，每个文件只做一件事。这样 D3 联调时出问题容易定位。</p>
+    </div>
+
+    <div class="code"><span class="c">// 目录结构</span>
+esp32/
+├── esp32.ino          <span class="c">// setup / loop, 创建任务</span>
+├── config.h           <span class="c">// 引脚、阈值、UUID</span>
+├── protocol.h/.cpp    <span class="c">// 与 STM32 共用, 直接拷贝</span>
+├── link_uart.cpp      <span class="c">// Serial1 收发 + 解析</span>
+├── link_ble.cpp       <span class="c">// NUS 服务 + 透传</span>
+├── behavior.cpp       <span class="c">// 状态机 + 情绪</span>
+├── ui_oled.cpp        <span class="c">// U8g2 表情</span>
+├── buzzer.cpp         <span class="c">// 节奏音</span>
+└── rgb.cpp            <span class="c">// WS2812 颜色</span></div>
+
+    <div class="codetitle">关键接口</div>
+    <div class="code"><span class="c">// protocol.h - 与 STM32 完全一致</span>
+uint8_t  proto_crc8(const uint8_t *buf, uint32_t len);
+uint16_t proto_encode(uint8_t cmd, const uint8_t *data, uint8_t len,
+                      uint8_t *out, uint16_t cap);
+int      proto_parser_feed(proto_parser_t *p, uint8_t b, proto_frame_t *f);
+
+<span class="c">// link_uart.cpp</span>
+void uart_send_frame(uint8_t cmd, const uint8_t *data, uint8_t len);
+void uart_poll();              <span class="c">// 每循环调用, 喂解析器</span>
+
+<span class="c">// link_ble.cpp</span>
+void ble_init();
+bool ble_connected();
+void ble_notify(const uint8_t *buf, uint16_t len);
+
+<span class="c">// behavior.cpp</span>
+void behavior_tick();          <span class="c">// 20 Hz</span>
+void behavior_on_frame(const proto_frame_t *f);
+void behavior_on_touch();
+
+<span class="c">// ui_oled.cpp</span>
+void ui_set_face(uint8_t face);   <span class="c">// 带插值</span>
+void ui_tick();                   <span class="c">// 30 fps</span></div>
+
+    <div class="card">
+      <h3>建议的 loop() 写法</h3>
+      <div class="code" style="margin-top:4px">void loop() {
+  uart_poll();                       <span class="c">// 非阻塞</span>
+  ble_poll();                        <span class="c">// 非阻塞</span>
+  behavior_tick();                   <span class="c">// 内部限速 20 Hz</span>
+  ui_tick();                         <span class="c">// 内部限速 30 fps</span>
+}</div>
+      <p>任务用 <code>xTaskCreatePinnedToCore</code> 固定到 Core 0 / Core 1，避免互相抢占。</p>
+    </div>
+  </section>
+
+  <!-- ================= 验收 ================= -->
+  <section id="accept">
+    <div class="sec-head">
+      <span class="eyebrow">08 · 验收</span>
+      <h2>验收清单</h2>
+      <p>打勾用。保底项必须全过，目标项尽量过，冲刺项可以砍。</p>
+    </div>
+
+    <div class="grid2">
+      <div class="check">
+        <h3>★ 保底（D5）</h3>
+        <label><input type="checkbox"> ESP32 能编译、能烧、串口能打印</label>
+        <label><input type="checkbox"> OLED 能显示并眨眼</label>
+        <label><input type="checkbox"> 蜂鸣器能响</label>
+        <label><input type="checkbox"> BLE 能被 nRF Connect 连上</label>
+        <label><input type="checkbox"> 手机发 MOVE 能让车动</label>
+        <label><input type="checkbox"> STM32 的 STATUS 能在手机上看到</label>
+        <label><input type="checkbox"> 关掉蓝牙 500 ms 内车会停</label>
+        <label><input type="checkbox"> 三种表情可切换</label>
+      </div>
+      <div class="check">
+        <h3>★ 目标（D8）</h3>
+        <label><input type="checkbox"> 自研 App 能连、能控、能显示数据</label>
+        <label><input type="checkbox"> 五种模式都能切换</label>
+        <label><input type="checkbox"> 六种表情都有</label>
+        <label><input type="checkbox"> 情绪数值会随互动变化</label>
+        <label><input type="checkbox"> 光照变暗会进睡觉</label>
+        <label><input type="checkbox"> 30 秒没理自动巡逻</label>
+        <label><input type="checkbox"> 头部跟着转弯方向转</label>
+        <label><input type="checkbox"> 摸头有反应</label>
+      </div>
+    </div>
+
+    <div class="check">
+      <h3>冲刺（可选）</h3>
+      <label><input type="checkbox"> App 显示实时速度曲线</label>
+      <label><input type="checkbox"> App 有 PID 调参滑块（通过 CMD_PID 下发）</label>
+      <label><input type="checkbox"> RGB 用颜色表示心情</label>
+      <label><input type="checkbox"> 蜂鸣器能放简单旋律（需换无源蜂鸣器）</label>
+      <label><input type="checkbox"> 头部外观精修</label>
+    </div>
+  </section>
+
+  <!-- ================= 风险 ================= -->
+  <section id="risk">
+    <div class="sec-head">
+      <span class="eyebrow">09 · 风险</span>
+      <h2>最容易翻车的地方</h2>
+      <p>都是会卡住进度或者直接烧件的项，开工前先扫一遍。</p>
+    </div>
+    <div class="pits">
+      <div class="pit"><b>MTU 没请求</b><span>默认 MTU 每包只能带 20 字节，装不下 23 字节的 STATUS 帧。连接后必须请求 185。</span></div>
+      <div class="pit"><b>蜂鸣器接 5V</b><span>PNP 三极管关不断，会一直响并倒灌 GPIO。VCC 必须 3.3V。</span></div>
+      <div class="pit"><b>OLED 选错驱动</b><span>SSD1306 和 SH1106 不通用，构造函数选错会花屏或偏移 2 像素。</span></div>
+      <div class="pit"><b>触摸线太长</b><span>电极在头里、ESP32 在车身，引线超过 10 cm 读数会漂。不稳就换 TTP223。</span></div>
+      <div class="pit"><b>UART 电平</b><span>STM32 是 3.3V 逻辑，ESP32 也是 3.3V，可以直接连，不要接 5V。</span></div>
+      <div class="pit"><b>Core 抢占</b><span>OLED 刷新走 I2C 比较慢，放 Core 1；BLE 放 Core 0，别让 BLE 卡住 UI。</span></div>
+      <div class="pit"><b>断联保护漏做</b><span>B 侧 500 ms 无指令必须发停车。这是第一层，不能只靠 STM32。</span></div>
+      <div class="pit"><b>协议不同步</b><span>protocol.h 两边必须一模一样。改字段要当天同步，否则联调会莫名其妙失败。</span></div>
+    </div>
+
+    <div class="card warn">
+      <h3>如果 B 侧整体落后</h3>
+      <p>按这个顺序砍：RGB 表情 → App 速度曲线 → 空闲/睡觉行为 → 头部精修。
+        <b>断联保护、BLE 遥控、三种表情永远不砍</b>，那是保底的核心。</p>
+    </div>
+
+    <div class="card hot">
+      <h3>如果 App 来不及</h3>
+      <p>保底阶段直接用 <b>nRF Connect</b> 发十六进制帧，完全能驱动车。App 挪到 D6 之后再补，
+        不阻塞 A 侧联调。</p>
+    </div>
+  </section>
+
+  <footer>
+    <div>小跑 · B 侧（ESP32）详细安排　|　依据执行方案 v3.5 与 10 天重排计划</div>
+    <div>接口只走 protocol.h，不直接改 A 侧代码。验收节奏：D5 保底 · D8 目标 · D10 考核。</div>
+  </footer>
+
+</div>
+</body>
+</html>

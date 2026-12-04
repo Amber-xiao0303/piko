@@ -1,0 +1,31 @@
+# ---- Keil 构建产物 ----
+Objects/
+Listings/
+DebugConfig/
+RTE/
+*.uvguix.*
+*.uvguix
+*.log
+*.dep
+*.lnp
+*.sct
+*.build_log.htm
+*.map
+*.axf
+*.hex
+*.bin
+*.o
+*.d
+
+# ---- 系统文件 ----
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ---- 编辑器 ----
+.vscode/
+.idea/
+
+# ---- Python / 工具缓存 ----
+__pycache__/
+*.pyc
