@@ -54,7 +54,7 @@
  * 11 = 电池电压测试（心跳灯闪 N 次 = N 伏，<7.0V 车灯亮）
  * 调试验收完记得改回 0
  */
-#define SELFTEST_MODE           11
+#define SELFTEST_MODE           0
 
 /* ==================== 速度与限幅 ==================== */
 #define V_TABLE_MAX            300     /* 桌面最大速度 mm/s */
