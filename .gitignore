@@ -29,3 +29,6 @@ desktop.ini
 # ---- Python / 工具缓存 ----
 __pycache__/
 *.pyc
+*.lck
+.history/
+*.kicad_prl
