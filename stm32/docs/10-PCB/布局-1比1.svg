@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 94 74" width="90mm" height="70mm">
+  <defs>
+    <pattern id="g" width="2.54" height="2.54" patternUnits="userSpaceOnUse">
+      <circle cx="0" cy="0" r="0.22" fill="#9db3aa"/>
+    </pattern>
+  </defs>
+  <style>
+    .b { fill:#ffffff; stroke:#1f4d3a; stroke-width:0.25; }
+    .m { fill:#fff8ec; stroke:#b35c00; stroke-width:0.3; }
+    .t { font-family:"Microsoft YaHei",sans-serif; font-size:1.9px; font-weight:700; fill:#12241c; }
+    .s { font-family:"Microsoft YaHei",sans-serif; font-size:1.5px; fill:#2f4a3d; }
+    .n { font-family:"Consolas",monospace; font-size:1.4px; fill:#5b6662; }
+    .h { fill:none; stroke:#1f4d3a; stroke-width:0.5; }
+  </style>
+
+  <rect x="0" y="0" width="90" height="70" fill="#f6fbf8" stroke="#1f4d3a" stroke-width="0.5"/>
+  <rect x="0" y="0" width="90" height="70" fill="url(#g)"/>
+
+  <!-- 安装孔 -->
+  <circle cx="4" cy="4" r="1.6" class="h"/>
+  <circle cx="86" cy="4" r="1.6" class="h"/>
+  <circle cx="4" cy="66" r="1.6" class="h"/>
+  <circle cx="86" cy="66" r="1.6" class="h"/>
+
+  <!-- 电源带 Y 3..20 -->
+  <rect x="3" y="4" width="10" height="8" class="b"/>
+  <text x="4" y="7.4" class="t">J1</text>
+  <text x="4" y="9.6" class="n">电池</text>
+  <text x="4" y="11.4" class="n">2P</text>
+
+  <rect x="15" y="3" width="19" height="13" class="b"/>
+  <text x="16" y="7.4" class="t">SW1</text>
+  <text x="16" y="10.2" class="n">开关</text>
+
+  <rect x="36" y="3" width="22" height="17" class="m"/>
+  <text x="37" y="7" class="t">U3 MP1584</text>
+  <text x="37" y="10.4" class="n">IN+ / IN−</text>
+  <text x="37" y="13.2" class="n">OUT+ / OUT−</text>
+  <text x="37" y="16.4" class="n">7.4→5.0V</text>
+
+  <rect x="59" y="3" width="8" height="8" class="b"/>
+  <text x="59.8" y="6" class="t">C2</text>
+  <text x="59.8" y="8.6" class="n">470µF</text>
+
+  <rect x="68" y="3" width="20" height="15" class="m"/>
+  <text x="69" y="7" class="t">U4 AMS1117</text>
+  <text x="69" y="10.4" class="n">IN / GND</text>
+  <text x="69" y="13.2" class="n">OUT 3.3V</text>
+
+  <!-- 主控带 Y 22..50 -->
+  <rect x="3" y="24" width="53" height="23" class="m"/>
+  <text x="4.5" y="28.4" class="t">U1  STM32F103C8 蓝板</text>
+  <text x="4.5" y="32" class="n">2×20 排母  2.54 间距  15.24 排距</text>
+  <text x="4.5" y="35.4" class="n">上排: PB11 PB10 PB1 PB0 PA7 PA6 PA5 PA4 PA3 PA2</text>
+  <text x="4.5" y="38.4" class="n">下排: PB12 PB13 PB14 PB15 PA8 PA9 PA10 PA11 PA12 PA15</text>
+  <text x="4.5" y="41.6" class="n">左侧: PB3 PB4 PB5 PB6 PB7 PB8 PB9</text>
+  <text x="4.5" y="44.8" class="n">PA13/PA14 = SWD 调试口</text>
+
+  <rect x="58" y="26" width="22" height="18" class="m"/>
+  <text x="59" y="29.6" class="t">U2 TB6612</text>
+  <text x="59" y="32.8" class="n">2×8 排母</text>
+  <text x="59" y="35.6" class="n">VM VCC GND</text>
+  <text x="59" y="38.4" class="n">PWMA AIN1 AIN2</text>
+  <text x="59" y="41.2" class="n">PWMB BIN1 BIN2</text>
+
+  <rect x="81" y="26" width="5" height="5" class="b"/>
+  <text x="81.4" y="29.4" class="n">C1</text>
+
+  <rect x="81" y="32" width="7" height="2.6" class="b"/>
+  <text x="81.2" y="34" class="n">R1 100k</text>
+  <rect x="81" y="35.2" width="7" height="2.6" class="b"/>
+  <text x="81.2" y="37.2" class="n">R2 33k</text>
+  <rect x="81" y="38.4" width="7" height="2.6" class="b"/>
+  <text x="81.2" y="40.4" class="n">R3 330</text>
+  <rect x="81" y="41.6" width="7" height="2.6" class="b"/>
+  <text x="81.2" y="43.6" class="n">D1 LED</text>
+  <rect x="81" y="45" width="7" height="2.6" class="b"/>
+  <text x="81.2" y="47" class="n">C3 0.1µ</text>
+  <rect x="81" y="48.2" width="7" height="2.6" class="b"/>
+  <text x="81.2" y="50.2" class="n">C4 0.1µ</text>
+
+  <!-- 接插件第一排 Y 52..57 -->
+  <rect x="6" y="52" width="10.16" height="5" class="b"/>
+  <text x="6.4" y="55.4" class="n">J2 电机L</text>
+  <rect x="17.16" y="52" width="10.16" height="5" class="b"/>
+  <text x="17.56" y="55.4" class="n">J3 电机R</text>
+  <rect x="28.32" y="52" width="10.16" height="5" class="b"/>
+  <text x="28.72" y="55.4" class="n">J4 编码L</text>
+  <rect x="39.48" y="52" width="10.16" height="5" class="b"/>
+  <text x="39.88" y="55.4" class="n">J5 编码R</text>
+  <rect x="50.64" y="52" width="7.62" height="5" class="b"/>
+  <text x="51.04" y="55.4" class="n">J6 舵机</text>
+  <rect x="59.26" y="52" width="10.16" height="5" class="b"/>
+  <text x="59.66" y="55.4" class="n">J7 超声</text>
+  <rect x="70.42" y="52" width="17.78" height="5" class="b"/>
+  <text x="70.82" y="55.4" class="n">J8 5路循迹</text>
+
+  <!-- 接插件第二排 Y 61..66 -->
+  <rect x="6" y="61" width="7.62" height="5" class="b"/>
+  <text x="6.4" y="64.4" class="n">J9 避障</text>
+  <rect x="14.62" y="61" width="7.62" height="5" class="b"/>
+  <text x="15.02" y="64.4" class="n">J10 车尾</text>
+  <rect x="23.24" y="61" width="10.16" height="5" class="b"/>
+  <text x="23.64" y="64.4" class="n">J11 光温</text>
+  <rect x="34.4" y="61" width="10.16" height="5" class="b"/>
+  <text x="34.8" y="64.4" class="n">J12 MPU</text>
+  <rect x="45.56" y="61" width="10.16" height="5" class="b"/>
+  <text x="45.96" y="64.4" class="n">J13 ESP32</text>
+</svg>
