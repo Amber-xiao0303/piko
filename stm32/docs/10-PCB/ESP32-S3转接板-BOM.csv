@@ -1,0 +1,8 @@
+位号,名称,规格,封装,数量,备注
+J_ESP1,排母,1×22 2.54mm 直插,PinSocket_1x22_P2.54mm_Vertical,1,ESP32 上排
+J_ESP2,排母,1×22 2.54mm 直插,PinSocket_1x22_P2.54mm_Vertical,1,ESP32 下排
+J_STM,排针,1×4 2.54mm 直插,PinHeader_1x04_P2.54mm_Vertical,1,接主控板 J13
+J_OLED,排针,1×4 2.54mm 直插,PinHeader_1x04_P2.54mm_Vertical,1,OLED I2C
+J_BUZZ,排针,1×3 2.54mm 直插,PinHeader_1x03_P2.54mm_Vertical,1,蜂鸣器
+J_TOUCH,排针,1×2 2.54mm 直插,PinHeader_1x02_P2.54mm_Vertical,1,触摸电极
+M3,安装螺丝,M3×6 + 螺母,安装孔 3.2mm,4,固定转接板
