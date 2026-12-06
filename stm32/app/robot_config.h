@@ -93,7 +93,16 @@
 #define BATT_LOW_MV           7000
 #define BATT_STOP_MV          6600
 #define BATT_SLEEP_MV         6400
-#define PICKUP_G_TILT           0.35f   /* 加速度倾角阈值 (g) */
+#define PICKUP_G_TILT           0.60f   /* 加速度倾角阈值 (g)，约 37 度 */
+
+/* ==================== 巡逻模式 ==================== */
+#define PATROL_SPEED            100     /* 巡逻前进速度 mm/s */
+#define PATROL_STOP_MM          200     /* 前方小于这个距离就停车扫描 */
+#define PATROL_SCAN_DEG_L       300     /* 向左看 30.0 度 */
+#define PATROL_SCAN_DEG_R      1500     /* 向右看 150.0 度 */
+#define PATROL_SCAN_MS          800     /* 每个方向等待稳定时间 */
+#define PATROL_TURN_DPS         900     /* 原地转身角速度 90.0 deg/s */
+#define PATROL_TURN_MS         1000     /* 原地转 90 度用 1 秒 */
 
 /* ==================== 机械参数 (装好后实测) ==================== */
 #define WHEEL_BASE_MM          120.0f   /* 两轮间距 B */

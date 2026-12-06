@@ -24,6 +24,13 @@ typedef struct {
     /* 跟随 */
     float   last_dist;
     uint8_t follow_lost;
+
+    /* 巡逻 */
+    uint8_t  patrol_state;
+    uint16_t patrol_ms;
+    uint16_t patrol_dl;
+    uint16_t patrol_dr;
+    int8_t   patrol_dir;
 } mode_t;
 
 void mode_init(mode_t *m);

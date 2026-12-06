@@ -580,6 +580,15 @@ void bsp_init(void)
         }
     }
 
+    /*
+     * 时钟检查: HSE 8MHz 经 PLL×9 应该得到 72 MHz。
+     * 如果晶振没起振, SystemInit() 会退回 8MHz HSI, 这时
+     * PWM 频率和舵机周期全错, 不能带着跑电机, 直接进报警循环。
+     */
+    if (!bsp_clock_ok()) {
+        bsp_clock_alarm();     /* 不返回 */
+    }
+
     tim1_pwm_init();
     tim2_encoder_init();
     tim3_encoder_init();
@@ -801,5 +810,31 @@ void bsp_heartbeat_set(uint8_t on)
         GPIO_ResetBits(GPIOC, GPIO_Pin_13);
     } else {
         GPIO_SetBits(GPIOC, GPIO_Pin_13);
+    }
+}
+
+int bsp_clock_ok(void)
+{
+    return (SystemCoreClock >= 70000000u) ? 1 : 0;
+}
+
+void bsp_clock_alarm(void)
+{
+    uint8_t i;
+
+    for (;;) {
+        /* 快闪 10 次: 提示时钟异常 */
+        for (i = 0u; i < 10u; i++) {
+            GPIO_ResetBits(GPIOC, GPIO_Pin_13);
+            delay_loops(600000u);
+            GPIO_SetBits(GPIOC, GPIO_Pin_13);
+            delay_loops(600000u);
+        }
+
+        /* 然后每 2 秒长闪一次, 停在这里不再跑电机 */
+        GPIO_ResetBits(GPIOC, GPIO_Pin_13);
+        delay_loops(3000000u);
+        GPIO_SetBits(GPIOC, GPIO_Pin_13);
+        delay_loops(3000000u);
     }
 }

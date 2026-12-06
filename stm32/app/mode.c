@@ -10,6 +10,9 @@
 /* 5 路循迹的权重: 左 -> 右 */
 static const float k_track_w[5] = { -2.0f, -1.0f, 0.0f, 1.0f, 2.0f };
 
+/* 前置声明: drive() 在后面定义 */
+static void drive(mode_t *m, robot_t *r, float v, float w_x10, float dt_s);
+
 static float clampf(float v, float lo, float hi)
 {
     if (v < lo) {
@@ -58,8 +61,89 @@ void mode_init(mode_t *m)
     m->end_detected  = 0u;
     m->last_dist     = 0.0f;
     m->follow_lost   = 0u;
+    m->patrol_state  = 0u;
+    m->patrol_ms     = 0u;
+    m->patrol_dl     = 0u;
+    m->patrol_dr     = 0u;
+    m->patrol_dir    = 1;
     speed_loop_init(&m->loop_l);
     speed_loop_init(&m->loop_r);
+}
+
+/* ---------- 巡逻状态机 ---------- */
+#define PAT_FWD     0u
+#define PAT_STOP    1u
+#define PAT_HEAD_L  2u
+#define PAT_HEAD_R  3u
+#define PAT_TURN    4u
+
+static void do_patrol(mode_t *m, robot_t *r, float dt_s)
+{
+    uint16_t step_ms = (uint16_t)((dt_s * 1000.0f) + 0.5f);
+
+    if (step_ms == 0u) {
+        step_ms = 1u;
+    }
+    m->patrol_ms = (uint16_t)(m->patrol_ms + step_ms);
+
+    switch (m->patrol_state) {
+    case PAT_FWD:
+        /* 低速前进, 前方太近就停下扫描 */
+        if ((r->dist_mm > 0.0f) && (r->dist_mm < (float)PATROL_STOP_MM)) {
+            m->patrol_state = PAT_STOP;
+            m->patrol_ms = 0u;
+            drive(m, r, 0.0f, 0.0f, dt_s);
+        } else {
+            drive(m, r, (float)PATROL_SPEED, 0.0f, dt_s);
+        }
+        break;
+
+    case PAT_STOP:
+        drive(m, r, 0.0f, 0.0f, dt_s);
+        if (m->patrol_ms >= 500u) {
+            m->patrol_state = PAT_HEAD_L;
+            m->patrol_ms = 0u;
+        }
+        break;
+
+    case PAT_HEAD_L:
+        /* 头转左 30 度, 等舵机与超声波稳定 */
+        drive(m, r, 0.0f, 0.0f, dt_s);
+        r->head_deg = PATROL_SCAN_DEG_L;
+        if (m->patrol_ms >= PATROL_SCAN_MS) {
+            m->patrol_dl = (uint16_t)r->dist_mm;
+            m->patrol_state = PAT_HEAD_R;
+            m->patrol_ms = 0u;
+        }
+        break;
+
+    case PAT_HEAD_R:
+        drive(m, r, 0.0f, 0.0f, dt_s);
+        r->head_deg = PATROL_SCAN_DEG_R;
+        if (m->patrol_ms >= PATROL_SCAN_MS) {
+            m->patrol_dr = (uint16_t)r->dist_mm;
+            r->head_deg  = 900u;
+            /* w>0 是左转, 左边更远就往左转 */
+            m->patrol_dir = (m->patrol_dl >= m->patrol_dr) ? (int8_t)1 : (int8_t)-1;
+            m->patrol_state = PAT_TURN;
+            m->patrol_ms = 0u;
+        }
+        break;
+
+    case PAT_TURN:
+        /* 原地转 90 度 */
+        drive(m, r, 0.0f, (float)m->patrol_dir * (float)PATROL_TURN_DPS, dt_s);
+        if (m->patrol_ms >= PATROL_TURN_MS) {
+            m->patrol_state = PAT_FWD;
+            m->patrol_ms = 0u;
+        }
+        break;
+
+    default:
+        m->patrol_state = PAT_FWD;
+        m->patrol_ms = 0u;
+        break;
+    }
 }
 
 void mode_force_stop(mode_t *m, robot_t *r)
@@ -124,7 +208,7 @@ static void do_follow(mode_t *m, robot_t *r, float dt_s)
     m->last_dist = d;
 
     if (m->follow_lost) {
-        r->flags |= FLAG_LOST_LINE;   /* 复用"丢目标"标志 */
+        r->flags |= FLAG_LOST_TARGET;
         drive(m, r, 0.0f, 0.0f, dt_s);
         return;
     }
@@ -212,7 +296,7 @@ void mode_update(mode_t *m, robot_t *r, float dt_s)
         break;
 
     case MODE_PATROL:
-        do_track(m, r, dt_s, (float)V_TRACK * 0.6f);
+        do_patrol(m, r, dt_s);
         break;
 
     case MODE_IDLE:

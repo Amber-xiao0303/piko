@@ -54,4 +54,10 @@ void     bsp_led(uint8_t on);
 void     bsp_heartbeat_toggle(void);
 void     bsp_heartbeat_set(uint8_t on);
 
+/* 时钟是否正常（HSE 起振后 SystemCoreClock 应为 72 MHz） */
+int      bsp_clock_ok(void);
+
+/* 时钟异常时的报警循环（快闪 10 次后每 2 秒长闪），永不返回 */
+void     bsp_clock_alarm(void);
+
 #endif /* XIAOPAO_BSP_H */

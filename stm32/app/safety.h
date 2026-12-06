@@ -16,6 +16,13 @@ typedef struct {
     float   backoff_mm_left;
     uint8_t low_batt;
     uint8_t cutoff;           /* 立即停电机                     */
+
+    /* 待上报的事件（main 发完 EVENT 帧后清 0） */
+    uint8_t pending_event;
+    uint8_t pending_arg;
+
+    /* 上一次的电池档位, 用于只在变化时上报一次 */
+    uint8_t batt_level;
 } safety_t;
 
 void safety_init(safety_t *s);

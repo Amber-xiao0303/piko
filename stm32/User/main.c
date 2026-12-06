@@ -26,6 +26,7 @@ static proto_parser_t s_parser;
 static uint8_t        s_seq;
 static uint8_t        s_tx[PROTO_MAX_FRAME];
 static uint32_t       s_last_beat;
+static uint16_t       s_last_head = 0xFFFFu;
 
 static void send_frame(uint8_t cmd, const uint8_t *data, uint8_t len)
 {
@@ -51,7 +52,6 @@ static void handle_frame(const proto_frame_t *f)
             s_robot.head_deg = proto_get_u16(&f->data[0]);
             if (s_robot.head_deg < 300u)  { s_robot.head_deg = 300u; }
             if (s_robot.head_deg > 1500u) { s_robot.head_deg = 1500u; }
-            bsp_servo_set_x10(s_robot.head_deg);
         }
         break;
 
@@ -63,6 +63,12 @@ static void handle_frame(const proto_frame_t *f)
                 s_mode.all_black_ms = 0u;
                 s_mode.edge_ms      = 0u;
                 s_mode.end_detected = 0u;
+                s_mode.follow_lost  = 0u;
+                s_mode.patrol_state = 0u;
+                s_mode.patrol_ms    = 0u;
+                s_mode.patrol_dl    = 0u;
+                s_mode.patrol_dr    = 0u;
+                s_mode.patrol_dir   = 1;
                 safety_on_mode(&s_safety);
             }
         }
@@ -121,6 +127,22 @@ static void control_10ms(float dt_s)
 
     /* ---- 安全层: 可能清零输出 ---- */
     safety_update(&s_safety, &s_robot, dt_s);
+
+    /* ---- 头部角度同步（模式里可能改了 head_deg，比如巡逻扫描） ---- */
+    if (s_robot.head_deg != s_last_head) {
+        s_last_head = s_robot.head_deg;
+        bsp_servo_set_x10(s_robot.head_deg);
+    }
+
+    /* ---- 安全事件立即上报 ---- */
+    if (s_safety.pending_event != 0u) {
+        uint8_t ev[2];
+        ev[0] = s_safety.pending_event;
+        ev[1] = s_safety.pending_arg;
+        send_frame(CMD_EVENT, ev, 2u);
+        s_safety.pending_event = 0u;
+        s_safety.pending_arg   = 0u;
+    }
 
     /* ---- 执行 ---- */
     if (s_safety.cutoff) {

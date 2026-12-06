@@ -47,6 +47,7 @@
 #define FLAG_LOST_LINE        0x10u   /* bit4 丢线     */
 #define FLAG_HEAD_FRONT       0x20u   /* bit5 头朝前   */
 #define FLAG_PICKED_UP        0x40u   /* bit6 被拿起   */
+#define FLAG_LOST_TARGET      0x80u   /* bit7 跟随丢目标 */
 
 /* ================= EVENT 事件号 ================= */
 #define EVENT_ESTOP           0x01u
